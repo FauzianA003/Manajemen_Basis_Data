@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Wisatawan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ocean:    #0A1628;
+      --blue:     #1E6BC4;
+      --aqua:     #00D4AA;
+      --aqua-dim: #00b890;
+      --sand:     #F8F4EE;
+      --white:    #FFFFFF;
+      --text-dark:#0E1F3D;
+      --text-mid: #4A5F7A;
+      --text-light:#8FA3BB;
+      --danger:   #E8475F;
+      --success:  #00C48C;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--ocean);
+      color: var(--text-dark);
+    }
+
+    /* ── Animated background ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, #1a3a6e55 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, #00d4aa22 0%, transparent 60%),
+        var(--ocean);
+    }
+
+    .wave-container {
+      position: fixed; bottom: 0; left: 0; width: 100%; z-index: 0; overflow: hidden; line-height: 0;
+    }
+    .wave-container svg { display: block; width: 100%; }
+
+    /* ── Layout ── */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 40px 16px 120px;
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 36px; }
+    .header .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,212,170,.15);
+      border: 1px solid rgba(0,212,170,.3);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px; font-weight: 600;
+      color: var(--aqua);
+      letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.2;
+    }
+    .header h1 span { color: var(--aqua); }
+    .header p {
+      margin-top: 10px;
+      font-size: 15px; color: var(--text-light);
+      max-width: 400px; margin-left: auto; margin-right: auto;
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%; max-width: 540px;
+      background: rgba(255,255,255,.97);
+      border-radius: 24px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--blue) 0%, #0e3f80 100%);
+      padding: 28px 32px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .card-header-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(255,255,255,.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .card-header h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px; font-weight: 700;
+      color: var(--white); line-height: 1.3;
+    }
+    .card-header p { font-size: 13px; color: rgba(255,255,255,.65); margin-top: 2px; }
+
+    .card-body { padding: 32px; }
+
+    /* ── Form fields ── */
+    .field { margin-bottom: 22px; }
+    .field label {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px; font-weight: 600;
+      color: var(--text-dark); margin-bottom: 8px;
+      letter-spacing: .02em;
+    }
+    .field label .req { color: var(--danger); margin-left: 3px; }
+
+    .input-wrap { position: relative; }
+    .input-wrap .icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 16px; pointer-events: none;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border: 2px solid #E2EAF4;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: var(--text-dark);
+      background: #F7FAFD;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      outline: none;
+    }
+    .input-wrap input:focus {
+      border-color: var(--blue);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(30,107,196,.12);
+    }
+    .input-wrap input::placeholder { color: var(--text-light); }
+    .input-wrap input.has-error { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(232,71,95,.1); }
+    .field .error-msg {
+      font-size: 12px; color: var(--danger);
+      margin-top: 6px; display: none;
+    }
+    .field .error-msg.show { display: block; }
+
+    /* auto-generated badge */
+    .auto-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(0,196,140,.1);
+      border: 1px solid rgba(0,196,140,.25);
+      border-radius: 6px; padding: 2px 8px;
+      font-size: 11px; font-weight: 600; color: var(--success);
+      margin-left: 8px; vertical-align: middle;
+    }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid #EEF2F8; margin: 24px 0; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--aqua) 0%, #00a882 100%);
+      color: var(--white);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; letter-spacing: .02em;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 6px 20px rgba(0,212,170,.3);
+    }
+    .btn-primary:hover { opacity: .92; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(0,212,170,.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border: 2px solid #E2EAF4; border-radius: 12px;
+      background: transparent;
+      color: var(--text-mid);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); background: rgba(30,107,196,.05); }
+
+    /* ── Toast / notification ── */
+    #toast-container {
+      position: fixed; top: 20px; right: 20px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      min-width: 280px; max-width: 360px;
+      background: var(--white);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.18);
+      border-left: 4px solid var(--success);
+      display: flex; align-items: flex-start; gap: 12px;
+      animation: slideIn .3s cubic-bezier(.34,1.56,.64,1);
+      font-size: 14px;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast .toast-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .toast strong { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: var(--text-dark); }
+    .toast span { font-size: 13px; color: var(--text-mid); }
+    .toast.fade-out { animation: fadeOut .4s forwards; }
+
+    @keyframes slideIn { from { opacity:0; transform: translateX(40px); } to { opacity:1; transform: translateX(0); } }
+    @keyframes fadeOut { to { opacity:0; transform: translateX(40px); } }
+
+    /* ── Data Table ── */
+    .table-section { width: 100%; max-width: 720px; margin-top: 36px; }
+    .table-section h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px; font-weight: 700;
+      color: var(--white); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .count-badge {
+      background: var(--aqua); color: var(--ocean);
+      border-radius: 999px; padding: 2px 10px;
+      font-size: 12px; font-weight: 700;
+    }
+
+    .table-wrap {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px; overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left;
+      padding: 12px 20px;
+      background: rgba(255,255,255,.08);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px; font-weight: 700;
+      color: var(--aqua); letter-spacing: .1em; text-transform: uppercase;
+    }
+    tbody tr {
+      border-top: 1px solid rgba(255,255,255,.06);
+      transition: background .15s;
+    }
+    tbody tr:hover { background: rgba(255,255,255,.04); }
+    tbody td {
+      padding: 14px 20px;
+      font-size: 14px; color: rgba(255,255,255,.85);
+    }
+    tbody td:first-child { font-family: 'Inter', monospace; font-size: 12px; color: var(--aqua); }
+    .empty-row td {
+      text-align: center; padding: 32px;
+      color: rgba(255,255,255,.3);
+      font-size: 14px;
+    }
+
+    /* ── Loading spinner ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* delete btn */
+    .btn-del {
+      background: rgba(232,71,95,.12);
+      border: 1px solid rgba(232,71,95,.25);
+      color: #E8475F;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-del:hover { background: rgba(232,71,95,.25); }
+
+    @media (max-width: 560px) {
+      .card-body { padding: 24px 20px; }
+      .card-header { padding: 22px 20px; }
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 480px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    input[type="date"] { color: var(--text-dark); }
+    input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- Animated wave background -->
+<div class="wave-container">
+  <svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path fill="rgba(30,107,196,0.08)" d="M0,80 C240,160 480,0 720,80 C960,160 1200,0 1440,80 L1440,160 L0,160 Z"/>
+    <path fill="rgba(0,212,170,0.05)" d="M0,110 C300,50 600,150 900,100 C1100,65 1300,130 1440,90 L1440,160 L0,160 Z"/>
+  </svg>
+</div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">🏖️ Sistem Pariwisata</div>
+    <h1>Data <span>Wisatawan</span></h1>
+    <p>Registrasi dan kelola data pengunjung destinasi wisata Anda</p>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon">🧳</div>
+      <div>
+        <h2>Formulir Pendaftaran Wisatawan</h2>
+        <p>Isi data di bawah untuk mendaftarkan wisatawan baru</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="field">
+        <label>ID Wisatawan <span class="req">*</span></label>
+        <div class="input-wrap">
+          <span class="icon">🪪</span>
+          <input type="text" id="id_wisatawan" placeholder="Contoh: W0001"/>
+        </div>
+        <div class="error-msg" id="err-id">ID wisatawan tidak boleh kosong.</div>
+      </div>
+
+      <div class="field">
+        <label>Nama Wisatawan <span class="req">*</span></label>
+        <div class="input-wrap">
+          <span class="icon">👤</span>
+          <input type="text" id="nama_wisatawan" placeholder="Contoh: Budi Santoso"/>
+        </div>
+        <div class="error-msg" id="err-nama">Nama wisatawan tidak boleh kosong.</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Tempat Lahir <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="icon">📍</span>
+            <input type="text" id="tempat_lahir" placeholder="Contoh: Surabaya"/>
+          </div>
+          <div class="error-msg" id="err-tempat">Tempat lahir tidak boleh kosong.</div>
+        </div>
+
+        <div class="field">
+          <label>Tanggal Lahir <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="icon">📅</span>
+            <input type="date" id="tanggal_lahir"/>
+          </div>
+          <div class="error-msg" id="err-tanggal">Tanggal lahir tidak boleh kosong.</div>
+        </div>
+      </div>
+
+      <hr class="divider"/>
+
+      <button class="btn-primary" id="btn-simpan" onclick="simpanData()">
+        <span>💾</span> Simpan Data Wisatawan
+      </button>
+      <button class="btn-secondary" onclick="resetForm()">↺ Reset Form</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-section">
+    <h3>📋 Daftar Wisatawan <span class="count-badge" id="count">0</span></h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID Wisatawan</th>
+            <th>Nama Wisatawan</th>
+            <th>Tempat Lahir</th>
+            <th>Tanggal Lahir</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr class="empty-row"><td colspan="5">⏳ Memuat data …</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp }           from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, deleteDoc,
+           doc, onSnapshot, serverTimestamp, query,
+           orderBy } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey:            "AIzaSyALMK363SjV8IiGPiLXMI1hSJSpeVRJy0c",
+    authDomain:        "fauzi20252-d3f87.firebaseapp.com",
+    projectId:         "fauzi20252-d3f87",
+    storageBucket:     "fauzi20252-d3f87.firebasestorage.app",
+    messagingSenderId: "699703431618",
+    appId:             "1:699703431618:web:be27861aef041901f3c65b"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = initializeApp && getFirestore(app);
+  const col = collection(db, "wisatawan");
+
+  /* ── Toast helper ── */
+  function showToast(title, msg, isError = false) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.innerHTML = `
+      <div class="toast-icon">${isError ? '❌' : '✅'}</div>
+      <div><strong>${title}</strong><span>${msg}</span></div>`;
+    c.appendChild(t);
+    setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 400); }, 3500);
+  }
+
+  /* ── Reset ── */
+  window.resetForm = function() {
+    ['id_wisatawan','nama_wisatawan','tempat_lahir','tanggal_lahir'].forEach(id => {
+      document.getElementById(id).value = '';
+      document.getElementById(id).classList.remove('has-error');
+    });
+    ['err-id','err-nama','err-tempat','err-tanggal'].forEach(id => document.getElementById(id).classList.remove('show'));
+  };
+
+  /* ── Save ── */
+  window.simpanData = async function() {
+    const idEl      = document.getElementById('id_wisatawan');
+    const namaEl    = document.getElementById('nama_wisatawan');
+    const tempatEl  = document.getElementById('tempat_lahir');
+    const tanggalEl = document.getElementById('tanggal_lahir');
+    const errEl     = document.getElementById('err-nama');
+    const btn       = document.getElementById('btn-simpan');
+
+    const idErrEl     = document.getElementById('err-id');
+    const tempatErrEl = document.getElementById('err-tempat');
+    const tanggalErrEl= document.getElementById('err-tanggal');
+
+    const id      = idEl.value.trim();
+    const nama    = namaEl.value.trim();
+    const tempat  = tempatEl.value.trim();
+    const tanggal = tanggalEl.value;
+
+    /* validation */
+    let valid = true;
+    const checks = [
+      { val: id,      el: idEl,      errEl: idErrEl,      msg: null },
+      { val: nama,    el: namaEl,    errEl: errEl,         msg: null },
+      { val: tempat,  el: tempatEl,  errEl: tempatErrEl,   msg: null },
+      { val: tanggal, el: tanggalEl, errEl: tanggalErrEl,  msg: null },
+    ];
+    checks.forEach(c => {
+      if (!c.val) {
+        c.el.classList.add('has-error');
+        c.errEl.classList.add('show');
+        if (valid) c.el.focus();
+        valid = false;
+      } else {
+        c.el.classList.remove('has-error');
+        c.errEl.classList.remove('show');
+      }
+    });
+    if (!valid) return;
+
+    /* loading state */
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Menyimpan …';
+
+    try {
+      await addDoc(col, {
+        id_wisatawan:   id,
+        nama_wisatawan: nama,
+        tempat_lahir:   tempat,
+        tanggal_lahir:  tanggal,
+        createdAt:      serverTimestamp()
+      });
+      showToast('Berhasil!', `${nama} telah didaftarkan.`);
+      resetForm();
+    } catch(e) {
+      console.error(e);
+      showToast('Gagal menyimpan', e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span>💾</span> Simpan Data Wisatawan';
+    }
+  };
+
+  /* ── Delete ── */
+  window.hapusData = async function(docId, nama) {
+    if (!confirm(`Hapus wisatawan "${nama}"?`)) return;
+    try {
+      await deleteDoc(doc(db, "wisatawan", docId));
+      showToast('Dihapus', `${nama} telah dihapus.`);
+    } catch(e) {
+      showToast('Gagal menghapus', e.message, true);
+    }
+  };
+
+  /* ── Real-time listener ── */
+  const q = query(col, orderBy("createdAt", "desc"));
+  onSnapshot(q, (snap) => {
+    const tbody = document.getElementById('tbody');
+    document.getElementById('count').textContent = snap.size;
+
+    if (snap.empty) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5">🌴 Belum ada wisatawan terdaftar</td></tr>`;
+      return;
+    }
+
+      tbody.innerHTML = snap.docs.map(d => {
+      const dt = d.data();
+      const tgl = dt.tanggal_lahir
+        ? new Date(dt.tanggal_lahir).toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'})
+        : '–';
+      return `<tr>
+        <td>${dt.id_wisatawan ?? d.id}</td>
+        <td>${dt.nama_wisatawan ?? '–'}</td>
+        <td>${dt.tempat_lahir ?? '–'}</td>
+        <td>${tgl}</td>
+        <td><button class="btn-del" onclick="hapusData('${d.id}','${(dt.nama_wisatawan??'').replace(/'/g,"\\'")}')">🗑 Hapus</button></td>
+      </tr>`;
+    }).join('');
+  }, (err) => {
+    console.error(err);
+    showToast('Koneksi gagal', err.message, true);
+  });
+</script>
+</body>
+</html>
